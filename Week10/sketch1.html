@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Broken Choir / Launchpad</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap"
+    rel="stylesheet"
+  >
+
+  <style>
+    :root {
+      --background: #1a1a1a;
+      --panel: #33265e;
+      --purple: #806ff6;
+      --pale: #efedff;
+      --muted: #a69bc8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--background);
+      color: var(--pale);
+      font-family: "Press Start 2P", "Courier New", monospace;
+    }
+
+    main {
+      width: min(960px, calc(100% - 24px));
+      margin: 26px auto 40px;
+    }
+
+    .topline,
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--purple);
+      font-size: clamp(14px, 2.1vw, 22px);
+      line-height: 1.6;
+    }
+
+    .edition {
+      color: var(--muted);
+      font-size: 9px;
+      line-height: 1.7;
+    }
+
+    #stage {
+      margin: 18px 0 16px;
+      border: 2px solid var(--panel);
+      background: #1a1a1a;
+    }
+
+    #stage canvas {
+      display: block;
+      width: 100% !important;
+      height: auto !important;
+    }
+
+    button {
+      border: 2px solid var(--purple);
+      border-radius: 0;
+      background: var(--panel);
+      color: var(--pale);
+      padding: 16px 18px;
+      font: inherit;
+      font-size: 10px;
+      line-height: 1.4;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 #0b0914;
+    }
+
+    button:hover,
+    button:focus-visible,
+    button[aria-pressed="true"] {
+      background: var(--purple);
+      color: #17112e;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--pale);
+      outline-offset: 3px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    #status {
+      color: var(--muted);
+      font-size: 9px;
+      line-height: 1.9;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 8px;
+      line-height: 2;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 600px) {
+      main {
+        margin-top: 14px;
+      }
+
+      button {
+        padding: 12px 10px;
+        font-size: 8px;
+      }
+
+      #status {
+        font-size: 8px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header class="topline">
+      <h1>BROKEN CHOIR</h1>
+      <span class="edition">SOUND STUDY / LAUNCHPAD</span>
+    </header>
+
+    <div
+      id="stage"
+      aria-label="Interactive 4 by 4 sound launchpad"
+    ></div>
+
+    <div class="controls">
+      <div class="buttons">
+        <button
+          id="modeButton"
+          type="button"
+          aria-pressed="false"
+        >MODE: TRIGGER</button>
+
+        <button
+          id="pedalButton"
+          type="button"
+          aria-pressed="false"
+        >HOLD ECHO: OFF</button>
+
+        <button
+          id="stopButton"
+          type="button"
+        >STOP LOOPS</button>
+
+        <button
+          id="resetButton"
+          type="button"
+        >CLEAR WORDS</button>
+      </div>
+
+      <span id="status" role="status">CLICK A PAD TO BEGIN</span>
+    </div>
+
+    <p class="note">
+      TRIGGER: CLICK TO PLAY. LOOP: CLICK TO LAUNCH OR STOP A PATTERN.
+      REPEAT A VOICE PAD TO LOWER ITS PITCH.
+      KEYS: 1-4 / Q-R / A-F / Z-V.
+    </p>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tone@14.9.17/build/Tone.js"></script>
+  <script src="sketch1.js"></script>
+</body>
+</html>

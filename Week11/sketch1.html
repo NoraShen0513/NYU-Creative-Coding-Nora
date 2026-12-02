@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>素记 / 索引残留 — prototype</title>
+<style>
+:root{--bg:#070b16;--blue:#7494ff;--deep:#172551;--red:#ff5269;--text:#dbe3ff}
+*{box-sizing:border-box}
+body{margin:0;background:#04060d;color:var(--text);font:14px/1.5 "Courier New","Microsoft YaHei",monospace}
+.shell{max-width:1260px;margin:18px auto;padding:0 18px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:1px solid #35446d;padding:8px 0 13px}
+h1{font-size:20px;letter-spacing:.18em;color:#c3d1ff;margin:0}
+small,.micro{color:#8799c4;font-size:11px;letter-spacing:.1em}
+form{display:flex;gap:8px;margin:15px 0 9px}
+input{min-width:0;flex:1;background:#0d1630;border:1px solid #6c8ff5;color:#fff;padding:11px 14px;font:inherit;outline:none}
+input:focus{box-shadow:0 0 0 2px #344ea2}
+button{background:#21366e;color:#e7ebff;border:1px solid #779aff;padding:10px 14px;font:inherit;cursor:pointer}
+button:hover,button:focus-visible{background:#405aa0;color:#fff}
+.seeds{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:12px}
+.seeds button{padding:3px 10px;font-size:11px;background:#111b39}
+.stage{height:min(72vh,740px);min-height:590px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 35%,#101b3a,#080e22 65%,#070a17);border:1px solid #5c79c9;box-shadow:inset 0 0 0 4px #0a1230}
+.stage canvas{display:block;position:absolute;inset:0;pointer-events:none}
+.screen-label{position:absolute;top:14px;left:18px;z-index:1;color:#768bc1;font-size:10px;pointer-events:none}
+.hint{position:absolute;top:14px;right:18px;z-index:1;color:#9fb2e2;font-size:10px;pointer-events:none}
+.window{position:absolute;width:260px;min-height:152px;background:#0c1530ee;border:1px solid #82a2ff;box-shadow:7px 9px 0 #020511aa,0 0 20px #1a3e8c50;user-select:none;transition:opacity .5s,transform .35s}
+.window.resist{transform:translateX(9px) rotate(.8deg);border-color:var(--red)}
+.bar{height:28px;background:#263d7b;color:white;display:flex;justify-content:space-between;align-items:center;padding:0 5px 0 9px;cursor:grab;touch-action:none;font:10px "Courier New",monospace}
+.bar:active{cursor:grabbing}
+.close{background:#071129;color:#dbe3ff;border:1px solid #8aa5ef;width:22px;height:21px;padding:0;font:15px/16px monospace}
+.close:hover{background:#d63856}
+.body{padding:9px 11px 10px}
+.date{font:10px "Courier New",monospace;color:#90a6d8}
+.quote{font-size:13px;line-height:1.62;min-height:52px;margin:7px 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tags button{font-size:10px;padding:2px 5px;background:#14244d;border-color:#4969b3;color:#b9cbff}
+.tags button:hover{border-color:var(--red)}
+.expand{display:block;margin-top:9px;width:100%;font-size:10px;padding:4px;border-color:#5a75b4;background:#0b1a3c}
+footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid #35446d;padding-top:11px;margin-top:10px;font-size:11px;color:#aab9dc}
+#status{color:#e6b3bb}
+@media(max-width:700px){
+  .shell{padding:0 8px;margin:8px auto}
+  .top{align-items:flex-start;flex-direction:column}
+  h1{font-size:16px}
+  .window{width:210px}
+  .quote{font-size:12px}
+  .stage{min-height:630px}
+  footer{line-height:1.7}
+}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="top">
+    <div>
+      <h1>素记 / 索引残留</h1>
+      <small>AN ARCHIVE THAT REMEMBERS THE PATH YOU TOOK</small>
+    </div>
+    <small>LOCAL PROTOTYPE · CURATED EXCERPTS</small>
+  </header>
+
+  <form id="search">
+    <input id="query" autocomplete="off"
+      placeholder="输入词语，例如：记忆、雨、自由" aria-label="检索词">
+    <button type="submit">检索 ↵</button>
+  </form>
+
+  <div class="seeds">
+    <span class="micro">START WITH / </span>
+    <button data-q="记忆">记忆</button>
+    <button data-q="雨">雨</button>
+    <button data-q="自由">自由</button>
+    <button data-q="声音">声音</button>
+    <button data-q="窗">窗</button>
+  </div>
+
+  <section id="stage" class="stage" aria-label="交互式记忆关联图">
+    <div class="screen-label">ARCHIVE / 2020—2022 / SELECTED FRAGMENTS</div>
+    <div class="hint" id="counter">VISIBLE 00 · TRACES 00</div>
+  </section>
+
+  <footer>
+    <span id="status" role="status">输入词语，或点击一个初始词。</span>
+    <span>点击词标签展开关联 · 拖动标题栏 · × 关闭窗口 · 点击下方红线听残响</span>
+  </footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+<script src="sketch1.js"></script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit Canon</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10131f;
+      --panel: #1d2438;
+      --line: #475675;
+      --text: #e9e7dd;
+      --accent: #a7d6e8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.45 Arial, sans-serif;
+    }
+
+    main {
+      max-width: 1220px;
+      margin: auto;
+      padding: 24px 18px 50px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 46px);
+      font-weight: 400;
+      letter-spacing: .08em;
+      margin: 0;
+    }
+
+    .intro, .hint { color: #b7c5d8; }
+    .intro { margin: 5px 0 18px; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 760px) minmax(300px, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    #canvas-wrap {
+      border: 1px solid var(--line);
+      width: 100%;
+      touch-action: none;
+    }
+
+    #canvas-wrap canvas {
+      display: block;
+      width: 100% !important;
+      height: auto !important;
+    }
+
+    aside {
+      display: grid;
+      gap: 14px;
+    }
+
+    .transport {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, select {
+      border: 1px solid #8397bb;
+      color: var(--text);
+      background: #293650;
+      font: inherit;
+      padding: 8px 10px;
+    }
+
+    button { cursor: pointer; }
+    button:hover { background: #40557b; }
+
+    button:disabled, fieldset:disabled {
+      opacity: .47;
+      cursor: default;
+    }
+
+    label {
+      display: grid;
+      gap: 5px;
+      font-size: 13px;
+      letter-spacing: .06em;
+    }
+
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    fieldset {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      margin: 0;
+      padding: 10px 12px 12px;
+    }
+
+    legend {
+      padding: 0 5px;
+      letter-spacing: .1em;
+    }
+
+    .voice-card[data-voice="1"] { border-color: #91d2ee; }
+    .voice-card[data-voice="2"] { border-color: #cbadf8; }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .confirm {
+      margin-top: 12px;
+      width: 100%;
+    }
+
+    .voice-card.dirty .confirm {
+      box-shadow: 0 0 0 2px rgba(255,255,255,.35);
+    }
+
+    .hint {
+      font-size: 13px;
+      margin: 8px 0 0;
+    }
+
+    #status {
+      color: var(--accent);
+      min-height: 42px;
+      margin: 0;
+    }
+
+    .legend {
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+      color: #bbc4d9;
+      font-size: 13px;
+    }
+
+    .legend div { margin: 4px 0; }
+
+    .swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 7px;
+      background: #f5d79d;
+    }
+
+    .swatch.two {
+      background: transparent;
+      border: 2px solid #91d2ee;
+    }
+
+    .swatch.three {
+      background: transparent;
+      border: 2px solid #cbadf8;
+    }
+
+    @media (max-width: 850px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { max-width: 760px; }
+    }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script>
+  <script src="https://unpkg.com/tone@15.1.22/build/Tone.js"></script>
+  <script src="sketch2.js" defer></script>
+</head>
+
+<body>
+  <main>
+    <h1>ORBIT CANON</h1>
+    <p class="intro">
+      One melody, several entrances.
+      Configure a voice, then insert it into the loop.
+    </p>
+
+    <div class="layout">
+      <div id="canvas-wrap" aria-label="Interactive orbit score"></div>
+
+      <aside>
+        <div class="transport">
+          <button id="play">PLAY</button>
+          <button id="reset">RESET</button>
+        </div>
+
+        <label>
+          TONALITY
+          <select id="mode">
+            <option value="major">C MAJOR</option>
+            <option value="minor">A MINOR</option>
+          </select>
+        </label>
+
+        <label>
+          TEMPO <span id="tempo-value">88 BPM</span>
+          <input id="tempo" type="range" min="58" max="136" value="88">
+        </label>
+
+        <fieldset class="voice-card" data-voice="1">
+          <legend>VOICE 02 · HOLLOW BLUE</legend>
+
+          <div class="options">
+            <label>
+              ENTRANCE DELAY
+              <select class="delay">
+                <option value="0">0 bars</option>
+                <option value="1">1 bar</option>
+                <option value="2">2 bars</option>
+                <option value="3">3 bars</option>
+                <option value="4" selected>4 bars</option>
+                <option value="5">5 bars</option>
+                <option value="6">6 bars</option>
+                <option value="7">7 bars</option>
+              </select>
+            </label>
+
+            <label>
+              RHYTHM
+              <select class="speed">
+                <option value="0.5">0.5× slower</option>
+                <option value="1" selected>Original</option>
+                <option value="2">2× faster</option>
+              </select>
+            </label>
+
+            <label>
+              REGISTER
+              <select class="octave">
+                <option value="0">Same octave</option>
+                <option value="-1">One lower</option>
+                <option value="1">One higher</option>
+              </select>
+            </label>
+
+            <label>
+              CONTOUR
+              <select class="contour">
+                <option value="original">Original</option>
+                <option value="mirror">Mirrored</option>
+              </select>
+            </label>
+          </div>
+
+          <button class="confirm" type="button">
+            CONFIRM & INSERT VOICE 02
+          </button>
+
+          <p class="hint">
+            Drag its blue diamond to preview a different delay;
+            confirm to hear the change.
+          </p>
+        </fieldset>
+
+        <fieldset class="voice-card" data-voice="2" disabled>
+          <legend>VOICE 03 · HOLLOW PURPLE</legend>
+
+          <div class="options">
+            <label>
+              ENTRANCE DELAY
+              <select class="delay">
+                <option value="0">0 bars</option>
+                <option value="1">1 bar</option>
+                <option value="2" selected>2 bars</option>
+                <option value="3">3 bars</option>
+                <option value="4">4 bars</option>
+                <option value="5">5 bars</option>
+                <option value="6">6 bars</option>
+                <option value="7">7 bars</option>
+              </select>
+            </label>
+
+            <label>
+              RHYTHM
+              <select class="speed">
+                <option value="0.5">0.5× slower</option>
+                <option value="1" selected>Original</option>
+                <option value="2">2× faster</option>
+              </select>
+            </label>
+
+            <label>
+              REGISTER
+              <select class="octave">
+                <option value="0">Same octave</option>
+                <option value="-1" selected>One lower</option>
+                <option value="1">One higher</option>
+              </select>
+            </label>
+
+            <label>
+              CONTOUR
+              <select class="contour">
+                <option value="original">Original</option>
+                <option value="mirror" selected>Mirrored</option>
+              </select>
+            </label>
+          </div>
+
+          <button class="confirm" type="button">
+            CONFIRM & INSERT VOICE 03
+          </button>
+
+          <p class="hint">
+            Each inserted voice can be edited and confirmed again.
+          </p>
+        </fieldset>
+
+        <p id="status" role="status">
+          Press PLAY to unlock audio, or configure a voice first.
+        </p>
+
+        <div class="legend">
+          <div><i class="swatch"></i>VOICE 01 · original</div>
+          <div><i class="swatch two"></i>VOICE 02 · hollow</div>
+          <div><i class="swatch three"></i>VOICE 03 · hollow</div>
+          <p>
+            One orbit = eight bars. Each voice stays within
+            the current chord, even at double speed.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
