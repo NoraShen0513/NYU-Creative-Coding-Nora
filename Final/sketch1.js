@@ -1038,6 +1038,7 @@ async function recordLive(){
 }
 function updateURL(){
  const canHost=location.protocol==='https:'&&!['localhost','127.0.0.1'].includes(location.hostname);
+ $('base').hidden = canHost;
  const base=$('base').value.trim();$('copy').textContent=tr('Copy link','复制链接');
  $('link').hidden=true;$('qr').replaceChildren();$('link').value='';$('copy').disabled=true;
  try{
