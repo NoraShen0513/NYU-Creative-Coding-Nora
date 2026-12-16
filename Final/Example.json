@@ -1,0 +1,92 @@
+{
+  "version": 5,
+  "code": "BVoAFQgBBGJlbGwDBGRyYXcWBndpbmRvdwwGbWFyZ2luCwVsaWdodAgDaW5rFQV2b2ljZRMIdG9tb3Jyb3cAABIAJAA2AEgAWgBsAH4A",
+  "poem": "After the bell, I draw a window\nin the margin. A sliver of light\nbetween two lines of ink.\nMy voice slips through to tomorrow.",
+  "words": [
+    [
+      "B",
+      "bell",
+      "C4"
+    ],
+    [
+      "D",
+      "draw",
+      "F4"
+    ],
+    [
+      "W",
+      "window",
+      "C5"
+    ],
+    [
+      "M",
+      "margin",
+      "F4"
+    ],
+    [
+      "L",
+      "light",
+      "G5"
+    ],
+    [
+      "I",
+      "ink",
+      "D6"
+    ],
+    [
+      "V",
+      "voice",
+      "A3"
+    ],
+    [
+      "T",
+      "tomorrow",
+      "G5"
+    ]
+  ],
+  "hits": [
+    {
+      "id": 0,
+      "step": 0,
+      "len": 1
+    },
+    {
+      "id": 1,
+      "step": 2,
+      "len": 1
+    },
+    {
+      "id": 2,
+      "step": 4,
+      "len": 1
+    },
+    {
+      "id": 3,
+      "step": 6,
+      "len": 1
+    },
+    {
+      "id": 4,
+      "step": 8,
+      "len": 1
+    },
+    {
+      "id": 5,
+      "step": 10,
+      "len": 1
+    },
+    {
+      "id": 6,
+      "step": 12,
+      "len": 1
+    },
+    {
+      "id": 7,
+      "step": 14,
+      "len": 1
+    }
+  ],
+  "bpm": 90,
+  "delay": 2,
+  "speed": 1
+}

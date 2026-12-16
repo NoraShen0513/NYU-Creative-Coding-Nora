@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070816"><title>Aftertone — TYPE</title>
+<style>@font-face{font-family:Han;src:url("assets/AftertoneSC.otf")}
+@font-face{font-family:Book;src:url("assets/CormorantGaramond_400Regular.ttf")}
+@font-face{font-family:Verse;src:url("assets/CormorantGaramond_400Regular_Italic.ttf")}
+@font-face{font-family:Tape;src:url("assets/DMMono_400Regular.ttf")}
+:root{--paper:#f9f7ef;--ink:#161625;--blue:#233de0;--red:#eb4926;--shade:#625f61;--rule:#22223346;--header:clamp(68px,10svh,104px);--margin:4vw;--key:clamp(44px,min(7.8vw,9.5svh),110px);--gap:clamp(5px,.62vw,10px);--kh:clamp(36px,7svh,78px)}
+*{box-sizing:border-box}body,html{margin:0;background:var(--paper);font-family:Tape,Han,monospace;color:var(--ink);height:100%;overflow:hidden;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;padding:0;border:0;touch-action:manipulation}
+button:disabled{opacity:.38;cursor:default}button:hover:not(:disabled){color:var(--blue)}button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button,header,main{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+#instrument,canvas{display:block;position:fixed;inset:0;pointer-events:none}
+header,main{position:relative;z-index:1}
+header{height:var(--header);margin:0 var(--margin);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:9px;font:clamp(28px,3.1vw,46px)/1 Verse,Georgia,serif;letter-spacing:-.05em}
+#mark{width:1.05em;stroke:var(--blue);fill:none;stroke-width:1.5}
+nav{position:absolute;left:50%;transform:translateX(-50%);display:flex;height:100%;align-items:stretch;gap:clamp(22px,3vw,62px)}
+nav button{font:14px Tape;letter-spacing:.08em;white-space:nowrap;position:relative}
+nav sup{font-size:10px;letter-spacing:0}
+nav button[aria-current=page]{color:var(--blue)}
+nav button[aria-current=page]:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:3px;background:currentColor}
+.tools{display:flex;align-items:center;gap:clamp(4px,.8vw,16px)}
+.tools button{display:grid;place-items:center;min-height:36px;min-width:32px;font-size:13px}
+.tools svg{width:21px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#mute .off,#mute[aria-pressed=true] .on{display:none}#mute[aria-pressed=true] .off{display:block}
+#help span{width:20px;height:20px;display:grid;place-items:center;border:1.4px solid;border-radius:50%}
+#rec{display:flex;gap:7px;font-size:12px}#rec i{display:block;width:10px;height:10px;border-radius:50%;background:var(--red)}
+#rec[aria-pressed=true] i{border-radius:1px;box-shadow:0 0 0 4px #eb492635}
+#rec[aria-pressed=true]{color:#bf351c}
+main{height:calc(100dvh - var(--header));margin:0 var(--margin);padding-bottom:max(3.2svh,env(safe-area-inset-bottom))}
+section{display:flex;height:100%;flex-direction:column;max-width:1550px;margin:auto}
+#poster{position:relative;flex:1;min-height:0;width:min(100%,calc(920px + 18vw));margin:auto;display:flex;align-items:center;touch-action:none;cursor:crosshair}
+.hero{width:53%;padding-left:3%;z-index:1}
+.eyebrow,.blockLabel,.overline,#archive,.strip,.line,#credits{font-size:clamp(11px,.92vw,15px);letter-spacing:.065em;text-transform:uppercase}
+.eyebrow{display:flex;align-items:center;gap:10px;color:var(--blue)}
+#hintDot{font:28px/1 Arial;color:var(--red);font-variant-emoji:text}
+#bigWord{display:block;white-space:nowrap;font:clamp(54px,min(16vw,23vh),285px)/.99 Verse,Han;letter-spacing:-.06em;position:relative;margin:0 0 .1em -.045em;transform-origin:left center;text-align:left;touch-action:none}
+#bigWord:after{content:".";color:var(--red)}
+#bigWord.pop{animation:kick .49s cubic-bezier(.22,.84,.34,1)}
+@keyframes kick{0%{transform:scale(.92,1.14) skew(-6deg)}40%{transform:scale(1.06,.94)}100%{transform:none}}
+#playHint{font:clamp(17px,min(2vw,3vh),31px)/1.15 Book,Han;letter-spacing:-.022em}
+#artZone{position:absolute;width:49%;right:0;top:2%;height:85%}
+#archive{position:absolute;right:0;bottom:4.2%;width:49%;height:25px;font-size:clamp(10px,.83vw,14px)}
+#archive:after{content:" ↗";color:var(--blue)}
+.keyArea{display:flex;flex-direction:column;align-items:center;gap:var(--gap);width:min(100%,calc(10 * var(--key) + 9 * var(--gap)));margin:0 auto}
+.strip{display:flex;align-items:center;gap:20px;width:100%;height:36px;margin-bottom:4px}
+#amount,#undo{white-space:nowrap}#undo{min-height:32px;font-size:inherit}
+#ribbon{flex:1;height:100%;min-width:0;display:flex;gap:9px;align-items:center;justify-content:flex-end;overflow:hidden;background:linear-gradient(var(--rule),var(--rule)) center/100% 1px no-repeat;color:var(--blue)}
+#ribbon span{flex:none;padding:3px 5px;background:var(--paper);display:block}#ribbon span:last-child{color:#fff;background:var(--blue)}
+#keyboard{width:100%;display:grid;gap:var(--gap);touch-action:none}
+.row{display:flex;justify-content:center;gap:var(--gap)}
+.key{position:relative;width:var(--key);height:var(--kh);border:1px solid #16162585;border-radius:5px;background:var(--paper);font:clamp(19px,min(2.4vw,3.8svh),44px) Book;box-shadow:0 2px 0 #14162c38;transition:background .12s,transform .12s;touch-action:none}
+.key small{font:clamp(9px,.76vw,13px) Tape,Han;letter-spacing:0}
+#keyboard small{position:absolute;top:6%;right:7%;font-size:clamp(8px,.7vw,12px);color:var(--blue)}
+#keyboard b{font-weight:400;position:relative;top:4%}
+#keyboard .key:hover{background:#e2e4fa;border-color:var(--blue)}
+#keyboard .key.down,#keyboard .key.down:hover{transform:translateY(2px);color:white;background:var(--blue);box-shadow:none}
+#keyboard .down small{color:white}
+.bottomKeys{width:84%}.bottomKeys .key{font:13px Tape,Han;letter-spacing:.05em;display:flex;align-items:center;justify-content:center;gap:8%;height:calc(.86 * var(--kh))}
+#fresh{width:17%;letter-spacing:0}#toEnter,#toSpace{flex:1;color:#fff;border:none;background:var(--blue)}
+#toSpace{background:var(--ink)}#toEnter:hover,#toSpace:hover{background:var(--red)}
+#space,#enter{padding-top:2.3svh}
+.spaceHead,.overline,.line{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#howSpace{font:clamp(17px,1.6vw,26px) Book,Han;text-align:center}
+.blockLabel,#editionNo{color:var(--blue)}
+#restoreB,#rewrite{font-size:12px;height:34px;text-decoration:underline;text-underline-offset:4px}
+#field{min-height:0;flex:1;cursor:crosshair;touch-action:none}
+.spaceFoot{border-top:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:20px;padding-top:2vh}
+#staff{flex:1;min-width:0;display:grid;gap:8px}
+.track{position:relative;display:flex;align-items:center;gap:9px;font-size:12px;text-align:left;height:32px;overflow-x:auto;scrollbar-width:none;color:var(--blue)}
+.track.echo{color:#c43111}
+.track strong{position:sticky;left:0;background:var(--paper);z-index:1;flex:none;width:74px;font-weight:400;letter-spacing:.04em}
+.track span{border-bottom:1px solid;flex:0 1 67px;min-width:45px;white-space:nowrap;overflow:hidden;text-align:center;line-height:26px}
+.track .lit{background:var(--blue);color:white}.echo .lit{background:var(--red)}
+.actions,.saveBtns{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.btn{padding:0 19px;min-height:44px;background:transparent;border:1px solid #1717278a;border-radius:30px;font-size:13px;white-space:nowrap}
+.btn[aria-pressed=true],.btn.primary,.btn.dark{background:var(--blue);color:white;border-color:transparent}
+.btn.dark{background:var(--ink)}
+.btn:hover:not(:disabled){border-color:var(--blue);background:#e1e4ff}
+.btn.primary:hover:not(:disabled),.btn.dark:hover:not(:disabled){color:white;background:#cb381d;border-color:transparent}
+#edition{position:relative;flex:1;min-height:0;display:flex;align-items:stretch;gap:4%;padding:1.5svh 0 3svh}
+#record{width:49%;background:transparent;cursor:pointer;touch-action:manipulation}
+.poetry{width:47%;display:flex;flex-direction:column;min-height:0;padding:3svh 0}
+#verse{flex:1;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#233de046 transparent;mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent);padding:1.3rem 0;font:clamp(28px,min(3.1vw,5svh),65px)/1.14 Book,Han;letter-spacing:-.025em;overscroll-behavior:contain}
+#verse article{margin:auto 0;overflow-wrap:anywhere;padding-right:10px}
+#verse p{margin:0 0 .65em}#verse p:last-child{margin:0}
+#verse button{display:inline;vertical-align:baseline;font-family:Verse,Han;letter-spacing:inherit;color:var(--blue);max-width:100%;overflow-wrap:anywhere;line-height:1.04}
+#verse button:hover,#verse button:focus-visible{text-decoration:underline}
+#verse button.hot{background:var(--blue);color:white}
+#verse button.alt{background:var(--red);color:white}
+#credits{display:flex;gap:12px;align-items:center}
+#credits button{border-bottom:2px solid;color:var(--blue);min-height:32px;text-transform:uppercase}
+#credits button:last-of-type{color:#c13418}
+#credits button.dim{opacity:.44}
+#credits span{color:var(--shade);font-size:11px;letter-spacing:0;text-transform:none}
+.line{gap:18px;margin:0 0 15px}
+#stageCue{color:var(--blue);min-width:8em}
+#clock{font-size:12px}
+#seek{width:30px;flex:1;accent-color:var(--blue);height:5px;cursor:pointer}
+.transport .actions{justify-content:center}
+#takeHome{margin-left:auto;min-width:145px}#toggle{min-width:122px}
+
+dialog{width:min(590px,95vw);max-height:92dvh;padding:clamp(20px,3vw,44px);border:1px solid var(--ink);color:var(--ink);background:var(--paper);box-shadow:8px 8px 0 var(--ink)}
+dialog::backdrop{background:#12142555;backdrop-filter:blur(6px)}
+dialog h2{margin:0;font:clamp(33px,4vw,62px)/1.08 Verse,Han;letter-spacing:-.04em}
+.panelHead{display:flex;align-items:center;justify-content:space-between}
+.close{font:32px Arial;width:42px;height:42px}
+dialog p{font:16px/1.45 system-ui,Han,sans-serif}
+dialog input{width:100%;background:transparent;border:1px solid var(--rule);padding:12px 10px;font:16px Tape,Han;margin:8px 0}
+#loadTools{border-top:1px solid var(--rule);padding-top:15px;margin-top:18px}
+#guide b{color:var(--blue);font:13px Tape,Han}
+#guide a{color:var(--blue);text-decoration:none}
+#guide table{width:100%;font-size:13px;border-collapse:collapse;margin-top:16px}
+#guide td{padding:9px 0;border-top:1px solid var(--rule)}
+#guide td:first-child{min-width:64px}
+#keep{width:min(1240px,96vw);position:fixed;max-height:95dvh}
+#dismiss{position:absolute;right:8px;top:8px}
+.jacket{display:flex;gap:4%;align-items:center}
+.sleeve{width:52%;text-align:center;display:flex;flex-direction:column;align-items:center}
+#disc{width:min(100%,64svh);margin:12px auto}
+#disc svg{display:block;width:100%;height:auto}
+#discTitle{max-height:9svh;overflow:auto;scrollbar-width:thin;font:clamp(20px,2.15vw,36px)/1.16 Verse,Han;letter-spacing:-.032em;overflow-wrap:anywhere;max-width:100%}
+.spinning{animation:spin 16s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.takeView{flex:1;min-width:0}
+#takePoem{white-space:pre-line;overflow-wrap:anywhere;max-height:19svh;overflow:auto;margin:15px 0;font:clamp(18px,1.7vw,26px)/1.1 Book,Han}
+#saved,#captureStatus,#capacity,#where,#importStatus,.sharing label{font-size:12px;line-height:1.45;color:var(--shade);margin:9px 0}
+#saved,#capacity,.sharing label{color:var(--blue)}
+.sharing{display:flex;align-items:center;border-top:1px solid var(--rule);gap:10px;margin-top:16px;padding-top:15px}
+.sharing div:first-child{flex:1;min-width:0}
+#qr img{width:min(15vw,185px);display:block;image-rendering:pixelated}
+.sharing input{font-size:12px;margin:6px 0 0;padding:9px}
+#keep .btn,#loadTools .btn{font-size:12px;padding:0 13px;min-height:37px}
+#alert:not(:empty){position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:12px;background:var(--ink);color:white;padding:10px 17px;font-size:13px;text-align:center;pointer-events:none}
+#accessible{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+@media(max-width:1000px){
+ .tools{gap:3px}#rec span{display:none}#rec{justify-content:center}nav{gap:20px}
+ :root{--margin:3vw;--key:min(8.65vw,10svh);--gap:5px}
+ .btn{padding:0 14px;font-size:12px;min-height:39px}.actions{gap:7px}
+ #credits{gap:9px}#credits span{display:none}.spaceHead .blockLabel{display:none}
+ #takeHome{min-width:104px}#toggle{min-width:88px}
+ .bottomKeys .key{gap:5%}
+}
+@media(max-width:760px) and (min-height:501px){
+ :root{--header:87px;--gap:4px;--key:calc((94vw - 36px)/10);--kh:clamp(35px,6.5svh,66px)}
+ header{align-items:flex-start;padding-top:9px}
+ .brand{font-size:27px;gap:6px}.tools{gap:2px}.tools button{min-width:30px;min-height:32px}
+ nav{top:45px;height:42px;gap:8vw}nav button{font-size:13px}
+ #poster{flex-direction:column;justify-content:center}
+ .hero{width:100%;padding:0;text-align:center}
+ .eyebrow{justify-content:center;font-size:10px;min-height:18px}#hintDot{font-size:17px}
+ #bigWord{margin:0 auto;line-height:.99;transform-origin:center center}
+ #playHint{font-size:17px}
+ #artZone{position:relative;height:49%;width:100%;top:0;order:-1;margin-bottom:7px}
+ #archive{position:static;width:100%;height:24px;font-size:10px}
+ #keyboard .key{font-size:21px}#keyboard .key small{top:3%;right:9%;font-size:8px}
+ #keyboard b{top:8%}.bottomKeys{width:100%}.bottomKeys .key{font-size:11px}.bottomKeys small{display:none}
+ .strip{height:28px;margin-bottom:0;gap:8px;font-size:10px}
+ #space,#enter{padding-top:10px}
+ #edition{flex-direction:column;padding:0;gap:0}
+ #record{width:100%;height:44%}
+ .poetry{width:100%;height:56%;padding:0 1.2vw 6px}
+ #credits{justify-content:center}#credits span{display:inline;font-size:10px}
+ #verse{font-size:clamp(20px,min(6.7vw,3.45svh),31px);padding:12px 0;text-align:center}
+ #verse article{padding:0}#verse p{margin-bottom:.44em}
+ #takeHome,#toggle{min-width:auto;margin:0}
+ .btn{padding:0 13px;min-height:37px}
+ .line{gap:9px;font-size:10px;margin-bottom:8px}#clock{font-size:10px}#stageCue{min-width:0}
+ .transport .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+ .transport .btn{font-size:11px;padding:0 6px}#takeHome{grid-area:1/3}#loop{grid-area:2/3}
+ .spaceFoot{display:block;padding-top:8px}.spaceFoot .actions{justify-content:center;margin-top:8px}
+ #staff{gap:2px}.track strong{width:61px}.track{gap:3px;font-size:11px;height:28px}
+ #howSpace{text-align:left;line-height:1.06}#restoreB{min-width:79px}
+ .jacket{display:block}.sleeve{width:100%}#disc{width:min(80vw,37svh);margin:8px auto}
+ #discTitle{font-size:22px}.takeView{margin-top:16px;border-top:1px solid var(--rule);padding-top:14px}
+ #keep h2{font-size:28px}#qr img{width:32vw}#takePoem{font-size:19px}
+}
+@media(max-height:650px){
+ :root{--kh:clamp(28px,7.5svh,44px);--gap:4px}
+ #credits span{display:none}.line{margin-bottom:8px}
+}
+@media(max-height:500px){
+ :root{--header:41px;--key:min(7vw,12vh);--margin:3vw}
+ .brand{font-size:23px}nav{gap:14px}nav button{font-size:11px}nav sup,#rec span,.bottomKeys small,#keyboard small{display:none}
+ .tools button{min-height:28px;min-width:26px}#keyboard .key{font-size:18px}.bottomKeys .key{font-size:11px}
+ .strip{height:19px;margin:0;font-size:10px}#archive{font-size:9px;bottom:0;height:20px}
+ #playHint{font-size:16px}.eyebrow{font-size:10px}#hintDot{font-size:18px}
+ #space,#enter{padding-top:5px}.poetry{padding:0}#edition{padding:0 0 6px}
+ #verse{font-size:21px}.btn{font-size:10px;min-height:30px;padding:0 9px}#toggle,#takeHome{min-width:0}
+ #staff{gap:0}.spaceFoot{gap:5px;padding-top:4px}.track{font-size:10px;height:24px;gap:4px}
+ #howSpace{font-size:14px}.track strong{width:54px}
+}
+@media(max-height:500px) and (max-width:660px){.brand{font-size:0}nav{left:20%}.hero{padding-left:0}.bottomKeys{width:100%}#playHint{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{--paper:#080a1d;--ink:#f0f3ff;--blue:#9de5ff;--red:#ffb3cd;--rule:#d1e5ff38;--shade:#b9bfdc;--header:clamp(65px,9vh,102px);--key:min(8vw,10.3vh);--kh:clamp(32px,6.4vh,82px)}
+body{background:radial-gradient(ellipse at 50% 39%,#171934 0,#08091b 49%,#050612 87%)}
+body.silver{--ink:#171949;--blue:#253587;--red:#a13279;--shade:#4d527d;--rule:#2b315744;--paper:#e7ebff;color:var(--ink);background:linear-gradient(131deg,#ebfaff,#d1d8ff 26%,#f4efff 57%,#cfefff 81%,#dfd6fd)}
+header{border:0}
+.brand{font-size:clamp(27px,2.7vw,44px)}
+#mark{width:.9em}nav button, .tools button,#archive,.btn,.bottomKeys .key{font-family:Book,Han;font-size:17px}
+nav button{letter-spacing:.12em}nav sup{font:10px Tape;vertical-align:top}
+nav button[aria-current=page]:after{width:5px;height:5px;border-radius:50%;bottom:12%;margin:auto}
+#rec i{background:#ff91af}#rec[aria-pressed=true]{color:var(--red)}
+dialog p{font-family:Book,Han,serif;font-size:18px}
+#toggle:hover,#skyPlay:hover{background:var(--red);color:var(--paper)}#rec{font:11px Tape}
+#poster{width:100%;justify-content:center;text-align:center}
+.hero{width:100%;padding:0;display:flex;flex-direction:column;align-items:center}
+#artZone{display:none}
+#bigWord{font-family:Verse,Han;letter-spacing:-.058em;line-height:1.19;text-align:center;max-width:98%;overflow:visible;padding:0 .18em;margin:0;transform-origin:center;text-shadow:0 0 44px #9e8dff69}
+#bigWord:after{display:none}
+#pitch{color:#bbc9f0;letter-spacing:.22em}
+#playHint{font-size:clamp(18px,1.67vw,28px);color:#e0e4fe;letter-spacing:0}
+#archive{width:auto;bottom:1%;right:0;font:11px Tape,Han;color:var(--shade);z-index:3}
+#archive:after{color:var(--blue)}
+#keyboard .key,.bottomKeys .key{background:#adbffe0a;box-shadow:none;border:1px solid #a6b0f448;border-radius:7px;color:#ebecff}
+#keyboard .key{font-size:clamp(21px,2.3vw,38px)}
+#keyboard small{font-size:10px;color:#afb8de}
+#keyboard .key.used{border-color:currentColor;box-shadow:inset 0 0 18px #b0ccff28}
+#keyboard .key:hover:not(:disabled),#keyboard .key.down{background:#f3f1ff;color:#151530!important}
+#keyboard .key.down small{color:#251945}
+#toSpace,#toEnter{font-size:15px}#toSpace{background:#303357;color:#fbfaff}#toEnter{background:#d6e3ff;color:#17183c}
+#toSpace:hover,#toEnter:hover{background:#ffcce6;color:#13152c}
+#ribbon{background:none;justify-content:center;gap:14px;overflow-x:auto;scrollbar-width:none}
+#ribbon button{font:21px Verse,Han;white-space:nowrap}
+.strip{color:var(--shade);font-size:12px}
+#space{align-items:stretch}
+.spaceHead,.spaceFoot,#staff{display:flex;align-items:center;gap:14px;justify-content:center}
+#howSpace{flex:1;font-size:clamp(18px,1.7vw,30px)}
+#restoreB{font:16px Book,Han}
+#prev,#next{font-size:21px}#pg{font-size:12px}
+#staff{flex:none;flex-wrap:wrap;margin:1vh 0 2vh;gap:8px 23px}
+#staff button{font:clamp(21px,2vw,34px) Verse,Han;border-bottom:1px solid transparent}
+#staff .chosen{border-color:currentColor}
+.spaceFoot label{display:flex;align-items:center;gap:10px;font:13px Tape}
+input{accent-color:var(--blue)}
+.btn{font-size:18px;border-color:var(--rule)}
+.btn[aria-pressed=true],.btn.primary,.btn.dark{background:var(--ink);color:var(--paper)}
+.btn:hover:not(:disabled){background:var(--red);color:var(--paper)}
+#verse button{color:var(--note)}.silver #verse button{color:#4433a5}
+#verse button.hot{background:var(--blue);color:var(--paper)}
+#verse button.alt,#credits button:last-of-type{color:var(--red)}
+#verse button.alt{background:var(--red);color:var(--paper)}
+#credits button{font-size:13px}#credits span{font:17px Book,Han}
+#rewrite{font:18px Verse,Han}
+dialog{background:var(--paper);color:var(--ink);border:1px solid var(--rule);box-shadow:0 24px 80px #03041366}
+dialog input{border-color:var(--rule)}#guide a{color:var(--blue)}
+#keep{max-width:1000px}#keep h2{font-size:44px}
+.sleeve{display:block}
+#keep #ticket{width:46%;flex:none}
+#keep .btn,#loadTools .btn{font-size:16px}
+#keep #postcard{display:block;width:100%;font-size:21px;min-height:49px;margin:12px 0}
+.variants{display:flex;gap:25px;margin:22px 0 17px}.variants button{font:23px Verse;opacity:.63}.variants button[aria-pressed=true]{opacity:1;border-bottom:1px solid}
+#qr img{width:min(14vw,139px)}
+#alert:not(:empty){background:#eeeaff;color:#151036}
+#ticket.spinning{animation:none}
+@media(max-width:1000px){
+:root{--key:min(8.65vw,10svh)}nav button{font-size:14px}.btn{font-size:16px;padding:0 11px}
+#ticket article{font-size:20px}
+}
+@media(max-width:760px) and (min-height:501px){
+:root{--header:86px;--key:calc((94vw - 36px)/10);--kh:clamp(35px,6.5svh,66px)}
+#playHint{font-size:17px}#archive{position:absolute;width:auto;bottom:3%;font-size:10px}
+#keyboard .key{font-size:21px}#keyboard small{font-size:8px}.tools button{font-size:14px}
+.bottomKeys .key{font-size:13px}.strip,#pg{font-size:10px}#ribbon{justify-content:flex-start;height:34px;gap:8px}
+#ribbon button{font-size:17px}
+.spaceHead{flex-wrap:wrap;gap:9px}#howSpace{flex-basis:100%;order:5;text-align:center;font-size:17px}
+#restoreB{margin-left:auto}#staff{gap:3px 13px}
+.spaceFoot{flex-wrap:wrap;gap:8px}.spaceFoot label{order:-1;width:100%;justify-content:center}
+.spaceFoot .btn,.transport .btn{font-size:14px;min-height:33px}#credits span{font-size:13px}
+.transport .actions{grid-template-columns:repeat(4,1fr)}#takeHome{grid-area:1/4}#loop{grid-area:auto}#skin{grid-column:span 2}
+#keep #ticket{width:100%;margin:auto}
+#editionNo{font-size:10px}
+}
+@media(max-height:510px){
+:root{--header:40px;--key:min(7vw,12vh);--kh:26px}
+#archive,#pitch{font-size:9px}#playHint{font-size:14px}.strip{height:25px}.tools button,nav button,#keyboard .key,.bottomKeys .key,.btn{font-size:13px}
+#staff{margin:1px;gap:10px}#staff button{font-size:16px}
+}
+body,body[data-room="0"]{background:#080a16}
+body[data-room="2"]{background:#080d1d;--blue:#bdd6ff;--red:#a8b6ee}
+body[data-room="2"].silver{background:#f1f4fb;--blue:#123b77;--red:#374e8e}
+#bigWord{filter:drop-shadow(0 2px 8px #08091c);text-shadow:0 1px 3px #08091c}
+#keyboard .key{background:#0e1022ba}
+#keyboard .key.used{background:#101327de}
+#playHint,#pitch,#archive,.strip,header{ text-shadow:0 1px 4px #06071a}
+.silver header{text-shadow:none}
+#playHint{color:#e6e9f7}
+#keyboard .key:not(:disabled):hover small{color:#252948}
+#alert:not(:empty){color:var(--paper)}
+#backBeat,#restoreB{font:19px Book,Han}
+.rhythms{display:flex;gap:5px}
+#staff button{line-height:1.25;max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ribbon{justify-content:safe center}
+#verse button, .silver #verse button{color:var(--blue)}
+#verse button.hot{color:var(--paper);background:var(--blue)}
+#verse button.alt{color:var(--paper);background:var(--red)}
+#ticket.spinning{animation:none}
+#ticket article button:hover{color:inherit;text-decoration:underline}
+#record:hover{background:none}
+@media(max-width:920px){
+.spaceFoot{flex-wrap:wrap;gap:8px}.spaceFoot label{width:100%;order:-1;justify-content:center}
+.spaceFoot .btn{font-size:16px;padding:0 12px;min-height:34px}
+}
+@media(max-width:600px){
+.spaceFoot .btn{font-size:16px;padding:0 13px}.rhythms{width:100%;justify-content:center}.spaceFoot label{order:0;width:auto}.spaceFoot input{width:17vw}.spaceFoot label{font-size:10px;gap:3px}#howSpace{font-size:16px}
+#playHint{font-size:16px}#ribbon{justify-content:flex-start}
+}
+#ticket{width:min(423px,100%);padding:21px 26px 14px;box-sizing:border-box;position:relative;overflow:hidden;text-align:center;color:#e6efff;--edge:#bbceee70;background:#080d1d;border:1px solid var(--edge);font-family:Book,serif;mask-image:radial-gradient(circle at left calc(100% - 58px),transparent 7px,black 8px),radial-gradient(circle at right calc(100% - 58px),transparent 7px,black 8px);mask-composite:intersect}
+#ticket.ice{color:#121f49;--edge:#1d306d77;background:#f1f4fb}
+#ticket .atop,#ticket .stub{display:flex;align-items:center;justify-content:space-between}
+.atop{font:46px/.98 Verse,serif;letter-spacing:-.055em}
+.atop span,.stub{font:11px monospace;letter-spacing:.08em}
+#ticket .tplate{display:block;margin:6px auto;width:94%;cursor:pointer;background:none;border:0;padding:0;position:relative;color:inherit}
+.tplate img{display:block;width:100%}
+@media(prefers-reduced-motion:no-preference){.tplate.running img{animation:breathe 3.5s ease-in-out infinite alternate}@keyframes breathe{to{transform:scale(.96)}}}
+#ticket article{font:22px/1.15 Book,serif;margin:6px -8px;overflow-wrap:anywhere}
+#ticket p{margin:.45em 0;font:inherit}
+#ticket article button{font:inherit;font-family:Verse,serif;padding:0;border:0;color:inherit;background:none;cursor:pointer;overflow-wrap:anywhere;max-width:100%}
+#ticket article button.active{text-decoration:underline;text-underline-offset:4px}
+#ticket .stub{margin:18px -26px 0;border-top:1px dashed var(--edge);padding:14px 26px 0;height:44px;box-sizing:border-box}
+#ticket svg{width:42%;height:21px;fill:currentColor}
+#ticket .stamp{font:10px monospace;letter-spacing:.19em;margin:20px 0 10px}
+@media print{body{background:white!important}#ticket{print-color-adjust:exact;box-shadow:none}footer{display:none}}
+
+body[data-room="2"]{--blue:#80dcff;--red:#ff9586}
+body[data-room="2"].silver{--blue:#153e89;--red:#b7374c}
+#credits button:first-child{color:var(--blue)}
+#verse button.hot.alt{background:linear-gradient(115deg,var(--blue) 49%,var(--red) 51%)}
+
+#keep .saveBtns{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#keep .saveBtns .btn{padding:0 4px;font-size:17px}
+#loadTools .btn{margin:3px}
+#projectInfo{font-size:16px;color:var(--shade)}
+@media(max-width:520px){#keep .saveBtns .btn{font-size:14px}#keep #postcard{font-size:17px}}
+</style>
+</head><body data-room="0">
+<div id="instrument" aria-hidden="true"></div>
+<header>
+ <div class="brand">Aftertone</div>
+ <nav aria-label="Rooms"><button id="t"><sup>01</sup> TYPE</button><button id="s"><sup>02</sup> SPACE</button><button id="r"><sup>03</sup> ENTER</button></nav>
+ <div class="tools">
+ <button id="rec"><i></i><span>REC</span></button>
+ <button id="write" title="Your words"><svg viewBox="0 0 24 24"><path d="M4 15 17 2l4 4L8 19l-5 1zM14 5l4 4M13 21h9"/></svg></button>
+ <button id="mute" title="Sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M16 8q3 4 0 8M19 5q6 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
+ <button id="lang">中文</button>
+ <button id="help" title="Guide"><span>?</span></button></div>
+</header>
+<main>
+<section id="type">
+ <div id="poster">
+  <div class="hero">
+   <div class="eyebrow"> <span id="pitch"></span></div>
+   <button id="bigWord" dir="auto">Prelude</button>
+   <div id="playHint" data-text="Play a letter.|弹奏字母。"></div>
+  </div>
+  <div id="artZone"></div>
+  <button id="archive"></button>
+ </div>
+ <div class="keyArea">
+  <div class="strip"><span id="amount"></span><div id="ribbon"></div><button id="undo" data-text="⌫  Undo|⌫  撤回"></button></div>
+  <div id="keyboard" aria-label="Piano"></div>
+  <div class="row bottomKeys">
+   <button class="key" id="fresh" data-text="Reset|重置"></button>
+   <button class="key" id="toSpace"><span>SPACE</span> <small data-text="Find a rhythm|编辑节奏"></small> ␣</button>
+   <button class="key" id="toEnter"><span>ENTER</span> <small data-text="Hear duet|听合奏"></small> ↵</button>
+  </div>
+ </div>
+</section>
+<section id="space" hidden>
+<div class="spaceHead"><span id="pg"></span>
+<span id="howSpace" data-text="Tap + to add, tap a note to erase. Drag to move or swap.|点 + 添加，点音符删除，拖动移动或交换。"></span>
+<button id="backBeat" data-text="↶ Undo|↶ 撤回"></button><button id="restoreB" data-text="Reset|还原"></button></div>
+<div id="field" tabindex="0" aria-label="Interactive rhythm wheel"></div>
+<div id="staff"></div>
+<div class="spaceFoot">
+<div class="rhythms"><button class="btn" id="steady" data-text="Steady|均匀"></button><button class="btn" id="skip" data-text="Skip|跳跃"></button><button class="btn" id="drift" data-text="Drift|漂浮"></button></div>
+<label><output id="tempo"></output> <input id="bpm" type="range" min="60" max="132" value="90"></label>
+<button class="btn" id="skyPlay"></button><button class="btn primary" id="join" data-text="Enter ↵|回车 ↵"></button></div>
+</section>
+<section id="enter" hidden>
+ <div id="edition">
+  <button id="record" aria-label="Play or pause"></button>
+  <div class="poetry">
+    <div class="overline"><span id="editionNo"></span><button id="rewrite" data-text="New verse ↻|换一首 ↻"></button></div>
+    <div id="verse"></div>
+    <div id="credits"></div>
+  </div>
+ </div>
+ <div class="transport">
+   <div class="line"><span id="stageCue"></span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Playback position"><span id="clock"></span></div>
+   <div class="actions">
+    <button class="btn primary" id="toggle"></button>
+    <button class="btn" id="replay" data-text="↺ Replay|↺ 重奏"></button>
+    <button class="btn" id="loop" data-text="Loop|循环"></button>
+    <button class="btn" id="lag"></button>
+    <button class="btn" id="rate"></button><button class="btn colorway" id="skin"></button>
+    <button class="btn dark" id="takeHome" data-text="Keep  ↗|带走  ↗"></button>
+   </div>
+ </div>
+</section>
+</main>
+<dialog id="panel">
+ <div class="panelHead"><h2 id="title"></h2><button class="close" id="close" aria-label="Close">×</button></div>
+ <div id="guide"></div>
+ <form id="form"><p data-text="Up to eight words. Separate with spaces or commas. Repeated words play again.|最多八个不同的词，空格或逗号分隔。重复词会再次演奏。"></p>
+ <input id="input" placeholder="bell, draw, window, margin, light" maxlength="260" required autocomplete="off">
+ <button class="btn primary" data-text="Add to my take|加入演奏"></button></form>
+ <div id="loadTools"><button class="btn" id="restore" data-text="Last saved song|上次保存的作品"></button>
+ <button class="btn" id="import" data-text="Import JSON|导入 JSON"></button><button class="btn" id="save" data-text="Export JSON|导出 JSON"></button><p id="projectInfo"></p><input type="file" id="file" accept=".json,application/json" hidden><div id="importStatus"></div></div>
+ <div id="restart"><p data-text="Clear the current take and its echo? Your saved copy will stay.|要清空这次演奏和回应吗？已保存的副本会保留。"></p><button id="clear" class="btn primary" data-text="Start again|重新开始"></button></div>
+</dialog>
+<dialog id="keep">
+ <button class="close" id="dismiss" aria-label="Close">×</button>
+ <div class="jacket">
+  <div class="sleeve" id="ticket"></div>
+  <div class="takeView">
+    <h2 data-text="Keep this song|带走这首歌"></h2>
+    <div id="saved"></div>
+    <div id="takePoem" hidden></div>
+  <div class="variants"><button id="night">I　Nocturne</button><button id="ice">II　Orbit</button></div>
+  <button class="btn primary" id="postcard" data-text="↓　Musical postcard · HTML|↓　下载音乐明信片 · HTML"></button>
+    <div class="saveBtns">
+<button class="btn" id="capture"></button>
+<button class="btn" id="plot" data-text="Plotter · SVG|绘图仪 · SVG"></button>
+<button class="btn" id="art" data-text="Postcard · PNG|明信片 · PNG"></button>
+<button class="btn" id="savePoem" data-text="Poem · TXT|诗歌 · TXT"></button>
+<button class="btn dark" id="audio" hidden data-text="Save audio|保存录音"></button><button class="btn" id="saveLive" hidden></button>
+    </div>
+    <div id="captureStatus" role="status"></div>
+    <div class="sharing">
+     <div><label for="base" data-text="QR + NFC   /   Public URL of your hosted player|二维码 + NFC   /   已上线的作品网址"></label>
+     <input type="url" id="base" placeholder="https://…/Final/Final.html" spellcheck="false">
+     <input readonly id="link" aria-label="Replay URL"><div id="capacity"></div>
+     <button class="btn dark" id="copy"></button></div><div id="qr"></div>
+    </div>
+    <div id="where"></div>
+  </div>
+ </div>
+</dialog>
+<div id="alert" role="status"></div><div id="accessible" aria-live="polite"></div>
+<script src="vendor/p5.min.js"></script>
+<script src="vendor/press.js"></script>
+<script src="vendor/rita.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="sketch1.js"></script>
+</body></html>
